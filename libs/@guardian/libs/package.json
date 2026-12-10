@@ -32,7 +32,7 @@
 		"verify-dist": "wireit"
 	},
 	"dependencies": {
-		"@guardian/ophan-tracker-js": "3.1.0"
+		"@guardian/ophan-tracker-js": "5.6.2"
 	},
 	"devDependencies": {
 		"@guardian/eslint-config": "workspace:*",
