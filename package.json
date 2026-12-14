@@ -18,7 +18,7 @@
 		"lint-staged": "17.6.0",
 		"prettier": "3.8.0",
 		"sort-package-json": "4.1.0",
-		"syncpack": "13.0.4",
+		"syncpack": "15.5.0",
 		"ts-jest": "29.4.11",
 		"typescript": "6.0.3",
 		"wireit": "0.15.0"
