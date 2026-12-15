@@ -1,7 +1,10 @@
 import type { SerializedStyles } from '@emotion/react';
 import { css } from '@emotion/react';
+import type { Breakpoint } from '../../foundations';
 import {
+	breakpoints,
 	focusHaloSpaced,
+	from,
 	height,
 	space,
 	textSansBold14,
@@ -15,6 +18,7 @@ import { mergeThemes } from '../utils/themes';
 import type {
 	ButtonPriority,
 	IconSide,
+	ResponsiveSize,
 	SharedButtonProps,
 	Size,
 } from './@types/SharedButtonProps';
@@ -266,6 +270,42 @@ const iconOnlySizes: Record<Size, SerializedStyles> = {
 	xsmall: iconOnlyXsmall,
 };
 
+const breakpointsBySize = (Object.keys(breakpoints) as Breakpoint[]).sort(
+	(a, b) => breakpoints[a] - breakpoints[b],
+);
+
+/**
+ * Applies the styles for a button size. For a responsive size, the styles for
+ * each breakpoint after `mobile` are wrapped in a media query, so they keep
+ * their place in the cascade relative to the other button styles.
+ */
+const sizeStyles = (
+	size: Size | ResponsiveSize,
+	styles: (size: Size) => SerializedStyles,
+): SerializedStyles[] => {
+	if (typeof size === 'string') {
+		return [styles(size)];
+	}
+
+	const { mobile = 'default' } = size;
+
+	return [
+		styles(mobile),
+		...breakpointsBySize.flatMap((breakpoint) => {
+			const breakpointSize = size[breakpoint];
+			return breakpoint === 'mobile' || breakpointSize === undefined
+				? []
+				: [
+						css`
+							${from[breakpoint]} {
+								${styles(breakpointSize)};
+							}
+						`,
+					];
+		}),
+	];
+};
+
 const mergedTheme = (
 	providerTheme: Theme['button'],
 	theme?: Partial<ThemeButton>,
@@ -287,12 +327,12 @@ export const buttonStyles =
 		providerTheme: Theme,
 	): Array<string | SerializedStyles | SerializedStyles[] | undefined> => [
 		button,
-		sizes[size],
+		sizeStyles(size, (s) => sizes[s]),
 		priorities[priority](mergedTheme(providerTheme.button, theme)),
-		(iconSvg ?? isLoading) ? iconSizes[size] : '',
+		(iconSvg ?? isLoading) ? sizeStyles(size, (s) => iconSizes[s]) : '',
 		(iconSvg ?? isLoading) && !hideLabel ? iconSides[iconSide] : '',
 		nudgeIcon ? iconNudgeAnimation : '',
-		hideLabel ? iconOnlySizes[size] : '',
-		isLoading ? applyButtonStylesToLoadingSpinner(size) : undefined,
+		hideLabel ? sizeStyles(size, (s) => iconOnlySizes[s]) : '',
+		isLoading ? sizeStyles(size, applyButtonStylesToLoadingSpinner) : undefined,
 		cssOverrides,
 	];

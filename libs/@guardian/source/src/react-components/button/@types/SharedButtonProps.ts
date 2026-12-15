@@ -1,10 +1,17 @@
 import type { ReactElement } from 'react';
+import type { Breakpoint } from '../../../foundations';
 import type { Props } from '../../@types/Props';
 import type { ThemeButton } from '../theme';
 
 export type ButtonPriority = 'primary' | 'secondary' | 'tertiary' | 'subdued';
 export type IconSide = 'left' | 'right';
 export type Size = 'default' | 'small' | 'xsmall';
+/**
+ * A button size for each breakpoint. Each size applies from its breakpoint
+ * upwards, until the next breakpoint that sets a size. Below the smallest
+ * breakpoint given, the button is `default` size.
+ */
+export type ResponsiveSize = Partial<Record<Breakpoint, Size>>;
 
 export interface SharedButtonProps extends Props {
 	/**
@@ -13,8 +20,11 @@ export interface SharedButtonProps extends Props {
 	priority?: ButtonPriority;
 	/**
 	 * Reflects the prominence of the action
+	 *
+	 * Pass an object keyed by breakpoint to change the size at different
+	 * breakpoints, e.g. `{ mobile: 'default', desktop: 'small' }`.
 	 */
-	size?: Size;
+	size?: Size | ResponsiveSize;
 	/**
 	 * An icon that appears inside the button, alongside text
 	 */

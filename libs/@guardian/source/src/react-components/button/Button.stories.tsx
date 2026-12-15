@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { palette } from '../../foundations';
+import { breakpoints, palette } from '../../foundations';
 import { SvgCross } from '../__generated__/icons/SvgCross';
 import { Button } from './Button';
 import { themeButtonBrand, themeButtonBrandAlt } from './theme';
@@ -241,6 +241,25 @@ export const XSmallSizeDefaultTheme: Story = {
 	args: {
 		...DefaultSizeDefaultTheme.args,
 		size: 'xsmall',
+	},
+};
+
+/**
+ * `size` can take an object keyed by breakpoint. This button is `default`
+ * size below `tablet`, `small` from `tablet` and `xsmall` from `desktop`.
+ */
+export const ResponsiveSizeDefaultTheme: Story = {
+	args: {
+		...PrimaryPriorityDefaultTheme.args,
+		size: { mobile: 'default', tablet: 'small', desktop: 'xsmall' },
+		// @ts-expect-error - Name from control options which Storybook maps to `<SvgCross />`
+		icon: 'Cross',
+		children: 'Close',
+	},
+	parameters: {
+		chromatic: {
+			viewports: [breakpoints.mobile, breakpoints.tablet, breakpoints.desktop],
+		},
 	},
 };
 
