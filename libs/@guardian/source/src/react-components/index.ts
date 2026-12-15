@@ -19,6 +19,7 @@ export type { ButtonProps } from './button/Button';
 export type {
 	ButtonPriority,
 	IconSide,
+	ResponsiveSize,
 	Size,
 } from './button/@types/SharedButtonProps';
 export {
