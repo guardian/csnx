@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { isString, isUndefined } from '@guardian/libs';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { FocusEvent, FormEvent, KeyboardEvent } from 'react';
+import type { FocusEvent, FormEvent, KeyboardEvent, PointerEvent } from 'react';
 import type {
 	Cell as CellType,
 	Coords,
@@ -13,6 +13,7 @@ import type { EntryID } from '../@types/Entry';
 import { useCurrentCell } from '../context/CurrentCell';
 import { useCurrentClue } from '../context/CurrentClue';
 import { useData } from '../context/Data';
+import { useInteraction } from '../context/Interaction';
 import { useProgress } from '../context/Progress';
 import { useTheme } from '../context/Theme';
 import { useCheatMode } from '../hooks/useCheatMode';
@@ -136,23 +137,53 @@ export const Grid = () => {
 
 	const [cheatMode, cheatStyles] = useCheatMode(gridRef);
 
-	const handleCurrentCellClick = useCallback(
-		(cell: CellType) => {
-			if (
-				cell.x === currentCell.x &&
-				cell.y === currentCell.y &&
-				cell.group?.length
-			) {
+	const report = useInteraction();
+	const reportCell = useCallback(
+		(cell: CellType, switchedTo?: EntryID) => {
+			if (!report) {
+				return;
+			}
+			const clueId =
+				switchedTo ?? getCurrentEntryForCell(cell, workingDirectionRef.current);
+			const entry = clueId && entries.get(clueId);
+			if (entry) {
+				report({
+					type: switchedTo ? 'change-direction' : 'select-cell',
+					x: cell.x,
+					y: cell.y,
+					clueId: entry.id,
+					direction: entry.direction,
+				});
+			}
+		},
+		[entries, report],
+	);
+
+	const handleCellPointerDown = useCallback(
+		({ currentTarget, button }: PointerEvent<SVGGElement>) => {
+			if (button !== 0) {
+				return;
+			}
+			const cell = cells.getByCoords({
+				x: Number(currentTarget.dataset.x),
+				y: Number(currentTarget.dataset.y),
+			});
+			if (!cell?.group?.length) {
+				return;
+			}
+			if (cell.x === currentCell.x && cell.y === currentCell.y) {
 				const otherEntryId = cell.group.find(
 					(entryId) => entryId !== currentEntryId,
 				);
 				if (otherEntryId) {
+					reportCell(cell, otherEntryId);
 					setCurrentEntryId(otherEntryId);
 					return;
 				}
 			}
+			reportCell(cell);
 		},
-		[currentCell, currentEntryId, setCurrentEntryId],
+		[cells, currentCell, currentEntryId, reportCell, setCurrentEntryId],
 	);
 
 	const updateCellFocus = useCallback(
@@ -192,6 +223,9 @@ export const Grid = () => {
 				return;
 			}
 
+			if (!isTyping) {
+				reportCell(newCell);
+			}
 			if (delta.x !== 0) {
 				updateCellFocus(newCell);
 				return;
@@ -202,7 +236,14 @@ export const Grid = () => {
 				return;
 			}
 		},
-		[currentCell.x, currentCell.y, currentCell.group, cells, updateCellFocus],
+		[
+			currentCell.x,
+			currentCell.y,
+			currentCell.group,
+			cells,
+			reportCell,
+			updateCellFocus,
+		],
 	);
 
 	const deleteLetter = useCallback(
@@ -301,11 +342,12 @@ export const Grid = () => {
 			const entry = entries.get(entryId);
 			const firstCell = entry ? cells.getByCoords(entry.position) : undefined;
 			if (entry && firstCell) {
+				report?.({ type: 'select-clue', clueId: entryId });
 				updateWorkingDirection({ direction: entry.direction });
 				updateCellFocus(firstCell);
 			}
 		},
-		[cells, entries, updateCellFocus],
+		[cells, entries, report, updateCellFocus],
 	);
 
 	/**
@@ -477,11 +519,11 @@ export const Grid = () => {
 					-webkit-tap-highlight-color: transparent;
 
 					/**
-					 * Request that the browser respects background colours when printing
-					 * so that the crossword grid and cells are visible. Emotion uses
-					 * Stylis to apply prefixes which only supports the deprecated
-					 * color-adjust property, hence using the prefixed version here.
-					 */
+           * Request that the browser respects background colours when printing
+           * so that the crossword grid and cells are visible. Emotion uses
+           * Stylis to apply prefixes which only supports the deprecated
+           * color-adjust property, hence using the prefixed version here.
+           */
 					-webkit-print-color-adjust: exact;
 
 					*:focus {
@@ -552,11 +594,7 @@ export const Grid = () => {
 										data-y={cell.y}
 										id={getId(`cell-group-${cell.x}-${cell.y}`)}
 										onFocus={handleCellFocus}
-										onPointerDown={
-											isCurrentCell
-												? () => handleCurrentCellClick(cell)
-												: undefined
-										}
+										onPointerDown={handleCellPointerDown}
 										handleKeyDown={isCurrentCell ? handleKeyDown : undefined}
 										handleInput={
 											isCurrentCell

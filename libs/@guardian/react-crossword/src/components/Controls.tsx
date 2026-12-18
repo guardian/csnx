@@ -7,6 +7,7 @@ import type { Progress } from '../@types/crossword';
 import type { EntryID } from '../@types/Entry';
 import { useCurrentClue } from '../context/CurrentClue';
 import { useData } from '../context/Data';
+import type { ClueAction } from '../context/Interaction';
 import { useProgress } from '../context/Progress';
 import { useShowAnagramHelper } from '../context/ShowAnagramHelper';
 import { useTheme } from '../context/Theme';
@@ -16,11 +17,20 @@ import { useUpdateCell } from '../hooks/useUpdateCell';
 import type { CrosswordButtonProps } from './CrosswordButton';
 import { CrosswordButton } from './CrosswordButton';
 
-const ClueButton = (props: CrosswordButtonProps) => {
+const ClueButton = ({
+	action,
+	...props
+}: CrosswordButtonProps & {
+	action: ClueAction;
+}) => {
+	const { currentEntryId } = useCurrentClue();
 	const theme = useTheme();
 
 	return (
 		<CrosswordButton
+			interaction={
+				currentEntryId ? { type: action, clueId: currentEntryId } : undefined
+			}
 			theme={{
 				backgroundPrimary: theme.buttonBackgroundColor,
 				backgroundPrimaryHover: theme.buttonBackgroundHoverColor,
@@ -82,6 +92,7 @@ const ClearClue = memo((props: ButtonProps) => {
 
 	return (
 		<ClueButton
+			action="clear-clue"
 			onClick={clear}
 			aria-label={`Clear ${currentEntryId ? currentEntryId.split('-').join(' ') : 'word'}`}
 			data-link-name="Clear this"
@@ -134,6 +145,7 @@ const CheckClue = memo((props: ButtonProps) => {
 
 	return (
 		<ClueButton
+			action="check-clue"
 			aria-live="off"
 			onClick={check}
 			data-link-name="Check this"
@@ -169,6 +181,7 @@ const RevealClue = memo((props: ButtonProps) => {
 
 	return (
 		<ClueButton
+			action="reveal-clue"
 			onClick={reveal}
 			aria-live="off"
 			aria-label={`Reveal ${currentEntryId ? currentEntryId.split('-').join(' ') : 'word'}`}
@@ -187,6 +200,7 @@ const AnagramHelper = memo((props: ButtonProps) => {
 
 	return (
 		<ClueButton
+			action="toggle-anagram"
 			onClick={toggleAnagramHelper}
 			data-link-name="Show anagram helper"
 			data-testid="show-anagram-helper"
@@ -236,6 +250,7 @@ const CheckGrid = memo((props: ButtonProps) => {
 		<CrosswordButton
 			onClick={check}
 			data-link-name="Check all"
+			interaction={{ type: 'check-grid' }}
 			data-testid="check-all"
 			requireConfirmation={true}
 			{...props}
@@ -268,6 +283,7 @@ const RevealGrid = memo((props: ButtonProps) => {
 			onClick={reveal}
 			requireConfirmation={true}
 			data-link-name="Reveal all"
+			interaction={{ type: 'reveal-grid' }}
 			data-testid="reveal-all"
 			{...props}
 		>
@@ -284,6 +300,7 @@ const ClearGrid = memo((props: ButtonProps) => {
 			onClick={clearUserInput}
 			requireConfirmation={true}
 			data-link-name="Clear all"
+			interaction={{ type: 'clear-grid' }}
 			data-testid="clear-all"
 			{...props}
 		>
