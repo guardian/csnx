@@ -25,6 +25,7 @@ import type { EntryID } from '../@types/Entry';
 import { CurrentCellProvider } from './CurrentCell';
 import { CurrentClueProvider } from './CurrentClue';
 import { DataProvider } from './Data';
+import { type CrosswordInteraction, InteractionContext } from './Interaction';
 import { type ProgressChange, ProgressProvider } from './Progress';
 import { ShowAnagramHelperProvider } from './ShowAnagramHelper';
 import { ThemeProvider } from './Theme';
@@ -36,6 +37,8 @@ export const ContextProvider = ({
 	userProgress,
 	restoreCompleted,
 	onProgressChange,
+	onProgressRestore,
+	onInteraction,
 	theme,
 	children,
 }: {
@@ -44,6 +47,8 @@ export const ContextProvider = ({
 	userProgress?: Progress;
 	restoreCompleted?: boolean;
 	onProgressChange?: (change: ProgressChange) => void;
+	onProgressRestore?: (state: ProgressChange) => void;
+	onInteraction?: (event: CrosswordInteraction) => void;
 	theme: Theme;
 	children: ReactNode;
 }) => {
@@ -64,10 +69,15 @@ export const ContextProvider = ({
 						progress={userProgress}
 						restoreCompleted={restoreCompleted}
 						onProgressChange={onProgressChange}
+						onProgressRestore={onProgressRestore}
 					>
 						<CurrentCellProvider>
 							<CurrentClueProvider selectedEntryId={selectedEntryId}>
-								<ValidAnswersProvider>{children}</ValidAnswersProvider>
+								<ValidAnswersProvider>
+									<InteractionContext.Provider value={onInteraction}>
+										{children}
+									</InteractionContext.Provider>
+								</ValidAnswersProvider>
 							</CurrentClueProvider>
 						</CurrentCellProvider>
 					</ProgressProvider>
