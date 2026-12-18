@@ -34,21 +34,27 @@ A standalone React component for rendering crosswords.
 
 Any of the keys from the default theme can also be passed as a prop to customise the appearance of the crossword. These are detailed in the [**Theming**](#theming) section.
 
+### Observing the crossword
+
+`onProgressRestore` receives the same grid summary as `onProgressChange` when the initial board is ready and when a saved solution replaces it. Use this callback to initialise a view without treating restored letters as a new edit.
+
+`onInteraction` receives a `CrosswordInteraction` for explicit clue selections, cell selections, direction changes and controls. Cell coordinates start at zero. Buttons with confirmation report once after confirmation. Automatic cursor movement while typing does not count as a selection. The interaction contains no answers or key values.
+
 ### Crossword data format
 
 This is an example set of data used to create the crossword shown above:
 
 ```js
 {
-	id: 'crosswords/example/1',
-	number: 1,
-	name: 'Example crossword No 1',
-	creator: {
-		name: 'James',
-		webUrl: 'https://www.theguardian.com/profile/maskarade',
-	},
-	date: 1740149419743,
-	webPublicationDate: 1740149419743,
+  id: 'crosswords/example/1',
+  number: 1,
+  name: 'Example crossword No 1',
+  creator: {
+    name: 'James',
+    webUrl: 'https://www.theguardian.com/profile/maskarade',
+  },
+  date: 1740149419743,
+  webPublicationDate: 1740149419743,
   entries: [
     {
       id: '1-across',
@@ -127,7 +133,7 @@ This is an example set of data used to create the crossword shown above:
     rows: 13,
   },
   crosswordType: 'quick',
-	pdf: 'https://crosswords-static.guim.co.uk/gdn.quick.20250221.pdf',
+  pdf: 'https://crosswords-static.guim.co.uk/gdn.quick.20250221.pdf',
 }
 ```
 
