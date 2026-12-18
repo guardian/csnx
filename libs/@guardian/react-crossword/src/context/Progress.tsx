@@ -1,5 +1,5 @@
 import { log } from '@guardian/libs';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createContext, type ReactNode, useContext } from 'react';
 import type { LocalStorageOptions } from 'use-local-storage-state';
 import useLocalStorageState from 'use-local-storage-state';
@@ -89,6 +89,9 @@ type Context = {
 	isStored: boolean;
 };
 
+// During hydration the storage hook returns its server snapshot first.
+const serverProgress: Progress = [];
+
 const ProgressContext = createContext<Context | undefined>(undefined);
 
 export const ProgressProvider = ({
@@ -98,12 +101,14 @@ export const ProgressProvider = ({
 	progress: userProgress,
 	restoreCompleted,
 	onProgressChange,
+	onProgressRestore,
 }: {
 	id: CAPICrossword['id'];
 	dimensions: Dimensions;
 	progress?: Progress;
 	restoreCompleted?: boolean;
 	onProgressChange?: (change: ProgressChange) => void;
+	onProgressRestore?: (state: ProgressChange) => void;
 	children: ReactNode;
 }) => {
 	const { cells, solutionAvailable } = useData();
@@ -137,6 +142,7 @@ export const ProgressProvider = ({
 	const [storedProgress, setStoredProgress, rest] =
 		useLocalStorageState<Progress>(`crosswords.${id}`, {
 			defaultValue,
+			defaultServerValue: serverProgress,
 			serializer,
 		});
 
@@ -168,6 +174,9 @@ export const ProgressProvider = ({
 	);
 
 	useEffect(() => {
+		if (storedProgress === serverProgress) {
+			return;
+		}
 		if (isValid(storedProgress, { dimensions })) {
 			// eslint-disable-next-line react-hooks/set-state-in-effect -- TODO: investigate how to fix this
 			setProgress(storedProgress);
@@ -175,6 +184,39 @@ export const ProgressProvider = ({
 			applyProgress(defaultValue);
 		}
 	}, [defaultValue, dimensions, storedProgress, applyProgress]);
+
+	// A restored board is not a reader edit. In particular it must never trigger a save.
+	const lastRestore = useRef<{ id: string; solved: boolean }>();
+	useEffect(() => {
+		if (!onProgressRestore || storedProgress === serverProgress || hasEdited) {
+			return;
+		}
+		const solved = restored !== undefined;
+		if (
+			lastRestore.current?.id === id &&
+			lastRestore.current.solved === solved
+		) {
+			return;
+		}
+		const board = restored ?? storedProgress;
+		if (!isValid(board, { dimensions })) {
+			return;
+		}
+		lastRestore.current = { id, solved };
+		onProgressRestore({
+			progress: board,
+			...getProgressSummary({ cells, progress: board, solutionAvailable }),
+		});
+	}, [
+		id,
+		dimensions,
+		cells,
+		solutionAvailable,
+		hasEdited,
+		storedProgress,
+		restored,
+		onProgressRestore,
+	]);
 
 	const contextValue = useMemo(
 		() => ({
