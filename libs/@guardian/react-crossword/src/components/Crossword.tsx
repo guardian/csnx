@@ -4,6 +4,7 @@ import type { CAPICrossword } from '../@types/CAPI';
 import type { Progress, Theme } from '../@types/crossword';
 import type { LayoutProps } from '../@types/Layout';
 import { ContextProvider } from '../context/ContextProvider';
+import type { CrosswordInteraction } from '../context/Interaction';
 import { type ProgressChange, useProgress } from '../context/Progress';
 import { useTheme } from '../context/Theme';
 import { ScreenLayout } from '../layouts/ScreenLayout';
@@ -24,6 +25,10 @@ export type CrosswordProps = {
 	 * revealing). Not called when saved progress is restored on load.
 	 */
 	onProgressChange?: (change: ProgressChange) => void;
+	/** Called on the initial board and when a completed solution is restored. */
+	onProgressRestore?: (state: ProgressChange) => void;
+	/** Explicit selections and controls, excluding typed answers and automatic moves. */
+	onInteraction?: (event: CrosswordInteraction) => void;
 	children?: ReactNode;
 	Layout?: ComponentType<LayoutProps>;
 	MobileBannerAd?: ComponentType;
@@ -61,6 +66,8 @@ export const Crossword = ({
 	progress,
 	restoreCompleted,
 	onProgressChange,
+	onProgressRestore,
+	onInteraction,
 	Layout,
 	MobileBannerAd,
 	...userTheme
@@ -91,6 +98,8 @@ export const Crossword = ({
 			userProgress={progress}
 			restoreCompleted={restoreCompleted}
 			onProgressChange={onProgressChange}
+			onProgressRestore={onProgressRestore}
+			onInteraction={onInteraction}
 		>
 			<div
 				data-link-name="Crosswords"

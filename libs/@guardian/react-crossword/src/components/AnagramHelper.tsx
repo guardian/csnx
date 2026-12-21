@@ -103,6 +103,11 @@ export const AnagramHelper = () => {
 				`}
 			>
 				<CrosswordButton
+					interaction={
+						currentEntryId
+							? { type: 'close-anagram', clueId: currentEntryId }
+							: undefined
+					}
 					onClick={close}
 					size="small"
 					priority="tertiary"
@@ -147,6 +152,11 @@ export const AnagramHelper = () => {
 							cssOverrides={css`
 								margin: ${space[1]}px 0 0 ${space[1]}px;
 							`}
+							interaction={
+								currentEntryId
+									? { type: 'start-anagram', clueId: currentEntryId }
+									: undefined
+							}
 							onClick={start}
 							disabled={letters.length < 1}
 							priority="primary"
@@ -172,6 +182,11 @@ export const AnagramHelper = () => {
 							`}
 						>
 							<CrosswordButton
+								interaction={
+									currentEntryId
+										? { type: 'back-anagram', clueId: currentEntryId }
+										: undefined
+								}
 								onClick={reset}
 								size={'default'}
 								priority="secondary"
@@ -180,6 +195,11 @@ export const AnagramHelper = () => {
 								Back
 							</CrosswordButton>
 							<CrosswordButton
+								interaction={
+									currentEntryId
+										? { type: 'shuffle-anagram', clueId: currentEntryId }
+										: undefined
+								}
 								onClick={shuffle}
 								size={'default'}
 								priority="primary"

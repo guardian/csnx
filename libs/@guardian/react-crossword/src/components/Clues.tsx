@@ -6,6 +6,7 @@ import type { Direction } from '../@types/Direction';
 import { useCurrentCell } from '../context/CurrentCell';
 import { useCurrentClue } from '../context/CurrentClue';
 import { useData } from '../context/Data';
+import { useInteraction } from '../context/Interaction';
 import { useProgress } from '../context/Progress';
 import { useTheme } from '../context/Theme';
 import { useValidAnswers } from '../context/ValidAnswers';
@@ -46,6 +47,7 @@ export const Clues = ({ direction, scrollToSelected, Header }: Props) => {
 	const { entries, getId, cells } = useData();
 	const { progress } = useProgress();
 	const { currentEntryId, setCurrentEntryId } = useCurrentClue();
+	const report = useInteraction();
 	const { setCurrentCell } = useCurrentCell();
 	const { validAnswers } = useValidAnswers();
 
@@ -69,6 +71,7 @@ export const Clues = ({ direction, scrollToSelected, Header }: Props) => {
 
 	const selectClue = useCallback(
 		(entry: CrosswordEntry) => {
+			report?.({ type: 'select-clue', clueId: entry.id });
 			setCurrentEntryId(entry.id);
 			const newCell = cells.getByCoords({
 				x: entry.position.x,
@@ -78,7 +81,7 @@ export const Clues = ({ direction, scrollToSelected, Header }: Props) => {
 				setCurrentCell(newCell);
 			}
 		},
-		[cells, setCurrentCell, setCurrentEntryId],
+		[cells, report, setCurrentCell, setCurrentEntryId],
 	);
 
 	/**

@@ -18,6 +18,7 @@ it('restores over saved letters without reporting, and keeps the next reader edi
 	const container = document.createElement('div');
 	const root = createRoot(container);
 	const onChange = jest.fn();
+	const onRestore = jest.fn();
 	const Probe = () => {
 		const { progress, updateProgress } = useProgress();
 		return (
@@ -35,6 +36,7 @@ it('restores over saved letters without reporting, and keeps the next reader edi
 						dimensions={dimensions}
 						restoreCompleted={restoreCompleted}
 						onProgressChange={onChange}
+						onProgressRestore={onRestore}
 					>
 						<Probe />
 					</ProgressProvider>
@@ -44,12 +46,19 @@ it('restores over saved letters without reporting, and keeps the next reader edi
 	try {
 		render(false);
 		expect(container.textContent).toBe('?');
+		expect(onRestore).toHaveBeenLastCalledWith(
+			expect.objectContaining({ filledCells: 1, isComplete: false }),
+		);
 		render(true);
+		expect(onRestore).toHaveBeenLastCalledWith(
+			expect.objectContaining({ isComplete: true }),
+		);
 		expect(container.textContent).toBe(entry.solution?.[0]);
 		expect(onChange).not.toHaveBeenCalled();
 		act(() => container.querySelector('button')!.click());
 		expect(container.textContent).toBe('?');
 		expect(onChange).toHaveBeenCalledTimes(1);
+		expect(onRestore).toHaveBeenCalledTimes(2);
 	} finally {
 		act(() => root.unmount());
 		localStorage.removeItem(storageKey);
