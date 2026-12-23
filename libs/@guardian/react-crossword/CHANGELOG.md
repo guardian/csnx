@@ -1,5 +1,11 @@
 # @guardian/react-crossword
 
+## 20.4.0
+
+### Minor Changes
+
+- d5740ac: Expose optional callbacks for restored crossword progress and reader interactions with clues, cells and controls.
+
 ## 20.3.0
 
 ### Minor Changes
