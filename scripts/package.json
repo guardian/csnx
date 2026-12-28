@@ -8,7 +8,7 @@
 		"colorette": "2.0.20",
 		"fast-glob": "3.3.2",
 		"latest-version": "9.0.0",
-		"semver": "7.6.3",
+		"semver": "7.8.6",
 		"update-section": "0.3.3"
 	}
 }
